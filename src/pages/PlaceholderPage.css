@@ -1,0 +1,8 @@
+.page-heading { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:25px; }
+.eyebrow { margin:0 0 8px; color:#6F7580; font-size:var(--font-size-section); font-weight:700; letter-spacing:.1em; }
+.page-heading h1 { margin:0; font-size:var(--font-size-page-title); line-height:1.25; letter-spacing:-.5px; font-weight:600; }
+.page-description { margin:7px 0 0; color:var(--color-text-muted); font-size:var(--font-size-description); line-height:1.5; }
+.placeholder-card { min-height:280px; background:white; border:1px solid var(--color-border); border-radius:var(--radius-md); display:flex; flex-direction:column; justify-content:center; align-items:center; padding:30px; text-align:center; box-shadow:var(--shadow-sm); }
+.placeholder-icon { width:42px; height:42px; display:grid; place-items:center; background:#FFF2E9; color:#B94E0C; font-size:13px; font-weight:700; border-radius:12px; margin-bottom:13px; }
+.placeholder-card h2 { margin:0 0 8px; font-size:var(--font-size-card-title); line-height:1.35; }
+.placeholder-card p { margin:0; max-width:450px; color:#626975; font-size:var(--font-size-description); line-height:1.6; }

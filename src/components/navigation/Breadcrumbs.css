@@ -1,0 +1,1 @@
+.breadcrumbs { display:flex; align-items:center; gap:9px; color:var(--color-text-muted); font-size:var(--font-size-breadcrumb); white-space:nowrap; }.breadcrumbs strong { color:var(--color-text); font-weight:600; }

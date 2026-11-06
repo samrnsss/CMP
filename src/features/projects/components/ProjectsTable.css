@@ -1,0 +1,19 @@
+.projects-table-scroll { width:100%; max-width:100%; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; border-top:1px solid #F0F1F3; border-radius:0 0 var(--radius-md) var(--radius-md); scrollbar-gutter:stable; }.projects-table-scroll:focus-visible { outline:2px solid var(--color-primary); outline-offset:-2px; }.projects-list-table { width:100%; min-width:1430px; border-collapse:collapse; text-align:left; background:#fff; font-size:var(--font-size-table-cell); }.projects-list-table th { position:sticky; top:0; z-index:1; padding:13px 12px; color:#4F5661; background:#FAFBFC; border-bottom:1px solid var(--color-border); font-size:var(--font-size-table-head); line-height:1.3; letter-spacing:.035em; font-weight:600; white-space:nowrap; }.projects-list-table td { padding:13px 12px; color:#4F5661; border-bottom:1px solid #F0F1F3; line-height:1.4; white-space:nowrap; }.projects-list-table tbody tr:last-child td { border-bottom:0; }.projects-list-table th:first-child,.projects-list-table td:first-child { padding-left:18px; }.project-id { color:#626975; font-size:12px; font-weight:600; }.project-table-name { display:block; color:#303640; font-weight:600; }.project-table-name:hover { color:#B94E0C; }.project-table-name small { display:block; margin-top:3px; color:#626975; font-size:12px; font-weight:400; }.table-progress-cell { display:flex; align-items:center; gap:8px; }.table-progress-cell > span { width:35px; flex:0 0 35px; color:#303640; }.table-progress-cell .project-progress { width:64px; height:6px; }.project-row-actions { display:flex; gap:8px; }.project-row-actions a { width:31px; height:31px; display:grid; place-items:center; border:1px solid var(--color-border); border-radius:7px; color:#626975; }.project-row-actions a:hover { border-color:#F1B68F; color:#B94E0C; }.project-table-empty { padding:32px!important; text-align:center; color:#626975!important; }
+@media (max-width:760px) {
+  .projects-table-scroll { overflow:visible; border-top:0; }
+  .projects-list-table { min-width:0; width:100%; border-collapse:separate; border-spacing:0 10px; background:transparent; }
+  .projects-list-table thead { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  .projects-list-table tbody { display:grid; gap:10px; }
+  .projects-list-table tbody tr { min-width:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 14px; padding:8px 14px; border:1px solid var(--color-border); border-radius:var(--radius-md); background:#fff; box-shadow:var(--shadow-sm); }
+  .projects-list-table td { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:9px 0; border-bottom:1px solid #F0F1F3; white-space:normal; overflow-wrap:anywhere; }
+  .projects-list-table td::before { content:attr(data-label); color:#626975; font-size:11px; line-height:1.25; font-weight:600; }
+  .projects-list-table th:first-child,.projects-list-table td:first-child { padding-left:0; }
+  .projects-list-table td[data-label="Project Name"],.projects-list-table td[data-label="Project Manager"],.projects-list-table td[data-label="Status"],.projects-list-table td[data-label="Actions"] { grid-column:1/-1; }
+  .projects-list-table td[data-label="Project Name"] { padding-top:5px; }
+  .projects-list-table td[data-label="Actions"] { align-items:flex-end; border-bottom:0; }
+  .projects-list-table td[data-label="Actions"]::before { display:none; }
+  .projects-list-table td[data-label="Progress"] .table-progress-cell { max-width:100%; }
+  .projects-list-table td[data-label="Progress"] .project-progress { width:min(64px,22vw); }
+  .projects-list-table td.project-table-empty { grid-column:1/-1; align-items:center; padding:24px!important; border-bottom:0; }
+  .project-row-actions { justify-content:flex-end; }
+}

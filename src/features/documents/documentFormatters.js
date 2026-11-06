@@ -1,0 +1,1 @@
+export function formatBytes(bytes=0){if(bytes===0)return '—';const units=['B','KB','MB','GB'];let size=bytes,index=0;while(size>=1024&&index<units.length-1){size/=1024;index++}return `${size.toFixed(index?1:0)} ${units[index]}`}

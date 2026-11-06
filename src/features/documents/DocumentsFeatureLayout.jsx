@@ -1,0 +1,6 @@
+import { useState } from 'react'
+import { Outlet } from 'react-router-dom'
+import { DocumentsContext } from './DocumentsContext'
+import { archiveDocument, addDocumentVersion, createInitialDocumentState, restoreDocument, reviewDocument, shareDocument, submitDocumentForReview, updateDocument, uploadDocument } from '../../services/mock/documentService'
+
+export default function DocumentsFeatureLayout(){const [state,setState]=useState(createInitialDocumentState);const [error,setError]=useState('');const run=action=>{try{const next=action();setState(next);setError('');return next}catch(cause){setError(cause.message||'Unable to complete this document action.');throw cause}};const value={...state,error,clearError:()=>setError(''),uploadDocument:values=>run(()=>uploadDocument(state,values)),updateDocument:(id,values)=>run(()=>updateDocument(state,id,values)),addVersion:(id,values)=>run(()=>addDocumentVersion(state,id,values)),submitForReview:(id,reviewer)=>run(()=>submitDocumentForReview(state,id,reviewer)),reviewDocument:(id,decision,comment)=>run(()=>reviewDocument(state,id,decision,comment)),archiveDocument:id=>run(()=>archiveDocument(state,id)),restoreDocument:id=>run(()=>restoreDocument(state,id)),shareDocument:(id,values)=>run(()=>shareDocument(state,id,values))};return <DocumentsContext.Provider value={value}><Outlet/></DocumentsContext.Provider>}

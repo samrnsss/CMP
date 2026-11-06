@@ -1,0 +1,21 @@
+import { useMemo,useState } from 'react'
+import { CalendarDays,Clock3,Plus,UsersRound,X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { initialProjects } from '../../../data/projects'
+import { findShiftConflicts } from '../../../services/mock/workforceService'
+import useWorkforce from '../hooks/useWorkforce'
+import { WorkforcePageHeader,WorkerAvatar } from '../components/WorkforceUI'
+import ShiftFormModal from '../components/ShiftFormModal'
+import '../components/Workforce.css'
+
+function shiftHours(shift) { const [sh,sm]=shift.startTime.split(':').map(Number);const [eh,em]=shift.endTime.split(':').map(Number);return ((eh*60+em-sh*60-sm+1440)%1440)/60 }
+
+export default function ShiftsPage() {
+  const {workers,shifts,saveShift,removeWorkerFromShift}=useWorkforce()
+  const [editing,setEditing]=useState(null)
+  const [creating,setCreating]=useState(false)
+  const conflicts=useMemo(()=>shifts.flatMap(shift=>findShiftConflicts(shift,shifts,shift.id).map(conflict=>({...conflict,sourceShift:shift.id}))).filter((conflict,index,list)=>list.findIndex(item=>item.workerId===conflict.workerId&&item.shiftId===conflict.shiftId&&item.sourceShift===conflict.sourceShift)===index),[shifts])
+  const assignedCount=new Set(shifts.flatMap(shift=>shift.workerIds)).size
+  const onSave=(id,values)=>saveShift(id,values)
+  return <div className="workforce-page"><WorkforcePageHeader title="Shift Management" description="Plan recurring site shifts, assign crews and check for scheduling conflicts." active="shifts" actions={<button type="button" className="workforce-primary-button" onClick={()=>setCreating(true)}><Plus size={16}/>Create shift</button>}/><section className="shift-overview-strip"><article><span>Active shifts</span><strong>{shifts.length}</strong></article><article><span>Workers scheduled</span><strong>{assignedCount}</strong></article><article><span>Open shift seats</span><strong>{Math.max(0,workers.filter(worker=>worker.employmentStatus==='Active').length-assignedCount)}</strong></article><article className={conflicts.length?'shift-conflict-stat has-conflicts':''}><span>Scheduling conflicts</span><strong>{conflicts.length}</strong></article></section>{conflicts.length>0&&<div className="shift-conflict-banner" role="alert">{conflicts.length} overlapping worker assignment{conflicts.length===1?'':'s'} need review.</div>}<div className="shift-list-grid">{shifts.map(shift=>{const project=initialProjects.find(item=>item.id===shift.projectId);const shiftWorkers=shift.workerIds.map(id=>workers.find(worker=>worker.id===id)).filter(Boolean);return <article className="shift-card" key={shift.id}><header><span className={`shift-kind-icon shift-kind-icon--${shift.kind.toLowerCase().replaceAll(' ','-')}`}><Clock3 size={18}/></span><div><span className="shift-kind-label">{shift.kind}</span><h2>{shift.name}</h2></div><button aria-label={`Edit ${shift.name}`} type="button" onClick={()=>setEditing(shift)}>Edit</button></header><Link className="shift-project-link" to={`/projects/${shift.projectId}`}>{project?.name||shift.projectId} · {project?.location}</Link><div className="shift-time-range"><div><span>Shift hours</span><strong>{shift.startTime} – {shift.endTime}</strong></div><div><span>Duration</span><strong>{shiftHours(shift)}h</strong></div><div><span>Break</span><strong>{shift.breakMinutes} min</strong></div></div><div className="shift-days-row"><CalendarDays size={14}/>{shift.days.join(' · ')}</div><div className="shift-workers-heading"><strong>Assigned workers</strong><span>{shiftWorkers.length}</span></div><div className="shift-worker-list">{shiftWorkers.map(worker=><div key={worker.id}><WorkerAvatar name={worker.name} size="small"/><Link to={`/workforce/workers/${worker.id}`}>{worker.name}<small>{worker.trade}</small></Link><button aria-label={`Remove ${worker.name} from ${shift.name}`} title="Remove from shift" type="button" onClick={()=>removeWorkerFromShift(shift.id,worker.id)}><X size={14}/></button></div>)}{!shiftWorkers.length&&<p>No workers assigned. Edit shift to add crew members.</p>}</div><footer><UsersRound size={14}/>{shiftWorkers.length} workers on this shift</footer></article>})}</div>{(creating||editing)&&<ShiftFormModal shift={editing} workers={workers} shifts={shifts} onClose={()=>{setCreating(false);setEditing(null)}} onSave={onSave}/>}</div>
+}

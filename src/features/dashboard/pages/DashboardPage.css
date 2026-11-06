@@ -1,0 +1,14 @@
+.dashboard-page { display:flex; flex-direction:column; gap:20px; }
+.dashboard-titlebar { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; }
+.dashboard-titlebar h1 { margin:0; font-size:var(--font-size-page-title); line-height:1.25; font-weight:600; letter-spacing:-.5px; }
+.dashboard-titlebar .eyebrow { margin:0 0 6px; color:#6F7580; font-size:var(--font-size-section); font-weight:700; letter-spacing:.1em; }
+.dashboard-titlebar .page-description { margin:6px 0 0; color:var(--color-text-muted); font-size:var(--font-size-description); line-height:1.5; }
+.dashboard-report-link { display:flex; align-items:center; gap:6px; color:#B94E0C; font-size:var(--font-size-control); font-weight:600; padding:9px 12px; border:1px solid #F7D3BB; border-radius:8px; background:white; white-space:nowrap; }
+.kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.dashboard-grid { display:grid; gap:16px; }
+.dashboard-grid-primary { grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr); }
+.dashboard-grid-secondary { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+@media (max-width:1100px) { .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.dashboard-grid-primary { grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr); } }
+@media (max-width:900px) { .dashboard-grid-primary { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:760px) { .dashboard-page { gap:14px; }.dashboard-titlebar h1 { font-size:var(--font-size-page-title); }.dashboard-titlebar .page-description { max-width:340px; }.dashboard-report-link { font-size:0; gap:0; padding:9px; }.dashboard-report-link svg { width:17px; height:17px; }.kpi-grid { gap:10px; }.dashboard-grid-primary,.dashboard-grid-secondary { grid-template-columns:minmax(0,1fr); gap:12px; } }
+@media (max-width:420px) { .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.dashboard-titlebar { align-items:flex-start; }.kpi-card { padding:14px; }.kpi-top { font-size:12px; }.kpi-value { font-size:var(--font-size-kpi-value); } }

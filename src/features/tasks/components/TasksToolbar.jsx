@@ -1,0 +1,14 @@
+import { useState } from 'react'
+import { CalendarDays, CalendarRange, Columns3, List, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { taskPriorities, taskStatuses, taskWorkers } from '../../../data/tasks'
+
+export default function TasksToolbar({ filters, onFilterChange, onClear, view, onViewChange, projects }) {
+  const [showFilters, setShowFilters] = useState(true)
+  const hasFilters = Object.values(filters).some(Boolean)
+  return <div className="tasks-toolbar-panel">
+    <div className="tasks-toolbar-top"><label className="tasks-search"><Search size={17}/><input aria-label="Search tasks" placeholder="Search tasks, projects or people..." value={filters.query} onChange={event=>onFilterChange('query',event.target.value)}/></label><div className="tasks-toolbar-actions"><button className="task-filter-toggle" type="button" aria-expanded={showFilters} onClick={()=>setShowFilters(value=>!value)}><SlidersHorizontal size={16}/>Filters{hasFilters&&<span className="filter-count">{Object.values(filters).filter(Boolean).length}</span>}</button><Link className="task-calendar-link" to="/tasks/calendar"><CalendarDays size={16}/><span>Calendar</span></Link></div></div>
+    {showFilters&&<div className="tasks-filter-row"><select aria-label="Filter by project" value={filters.projectId} onChange={event=>onFilterChange('projectId',event.target.value)}><option value="">All projects</option>{projects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select><select aria-label="Filter by status" value={filters.status} onChange={event=>onFilterChange('status',event.target.value)}><option value="">All statuses</option>{taskStatuses.map(status=><option key={status}>{status}</option>)}</select><select aria-label="Filter by priority" value={filters.priority} onChange={event=>onFilterChange('priority',event.target.value)}><option value="">All priorities</option>{taskPriorities.map(priority=><option key={priority}>{priority}</option>)}</select><select aria-label="Filter by assignee" value={filters.assignee} onChange={event=>onFilterChange('assignee',event.target.value)}><option value="">All assignees</option>{taskWorkers.map(person=><option key={person}>{person}</option>)}</select>{hasFilters&&<button type="button" className="task-clear-filters" onClick={onClear}><X size={14}/>Clear</button>}</div>}
+    <div className="tasks-view-switch" role="group" aria-label="Task view">{[{id:'list',label:'List',Icon:List},{id:'board',label:'Board',Icon:Columns3},{id:'timeline',label:'Timeline',Icon:CalendarRange}].map(({id,label,Icon})=><button key={id} type="button" aria-pressed={view===id} className={view===id?'active':''} onClick={()=>onViewChange(id)}><Icon size={16}/><span>{label}</span></button>)}</div>
+  </div>
+}
