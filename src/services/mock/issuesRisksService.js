@@ -9,7 +9,7 @@ import { initialDocuments } from '../../data/documents'
 const copy = value => structuredClone(value)
 const stamp = () => new Date().toISOString()
 const newId = (rows, prefix) => `${prefix}${String(Math.max(0, ...rows.map(row => Number(row.id.match(/(\d+)$/)?.[1] || 0))) + 1).padStart(4, '0')}`
-const projectExists = id => initialProjects.some(project => project.id === id)
+const projectExists = (id, projects) => projects.some(project => project.id === id)
 const validStatuses = ['Identified', 'Under Assessment', 'Active', 'Mitigation in Progress', 'Monitoring', 'Occurred', 'Closed']
 const validIssueStatuses = ['Open', 'Under Investigation', 'Assigned', 'In Progress', 'Pending External Action', 'Resolved', 'Closed']
 const validPriorities = ['Critical', 'High', 'Medium', 'Low']
@@ -33,7 +33,7 @@ function validateDates(start, end, label = 'Due or review date') {
   if (end && !validDate(end)) throw new Error(`Enter a valid ${label.toLowerCase()}.`)
   if (start && end && end < start) throw new Error(`${label} must be on or after the start date.`)
 }
-function validProject(id) { if (!projectExists(id)) throw new Error('Choose a valid project.') }
+function validProject(state, id) { if (!projectExists(id, state.projects ?? initialProjects)) throw new Error('Choose a valid project.') }
 function validWorker(state, id, label = 'Assignee') {
   const worker = state.workers.find(item => item.id === id)
   if (!worker) throw new Error(`Choose a valid ${label.toLowerCase()}.`)
@@ -54,7 +54,7 @@ function validateIssueReferences(state, issue) {
 
 export function createIssue(state, values) {
   for (const [key, label] of Object.entries({ title: 'Issue title', description: 'Description', projectId: 'Project', category: 'Category', priority: 'Priority', reportedBy: 'Reported by', assignedToId: 'Assigned to', reportedDate: 'Reported date', dueDate: 'Due date' })) requireValue(values[key], label)
-  validProject(values.projectId)
+  validProject(state, values.projectId)
   if (!validPriorities.includes(values.priority)) throw new Error('Choose a valid priority.')
   const worker = validWorker(state, values.assignedToId)
   validateDates(values.reportedDate, values.dueDate, 'Due date')
@@ -75,7 +75,7 @@ export function updateIssue(state, id, values) {
   if (!old) throw new Error('Issue not found.')
   const issue = { ...old, ...values, title: String(values.title ?? old.title).trim(), description: String(values.description ?? old.description).trim() }
   for (const [key, label] of [['title', 'Issue title'], ['description', 'Description'], ['category', 'Category'], ['reportedBy', 'Reported by'], ['reportedDate', 'Reported date'], ['dueDate', 'Due date']]) requireValue(issue[key], label)
-  validProject(issue.projectId)
+  validProject(state, issue.projectId)
   if (!validPriorities.includes(issue.priority)) throw new Error('Choose a valid priority.')
   const worker = validWorker(state, issue.assignedToId)
   validateDates(issue.reportedDate, issue.dueDate, 'Due date')
@@ -127,7 +127,7 @@ function assessmentValues(state, old, values) {
   if (!Number.isInteger(probability) || probability < 1 || probability > 5) throw new Error('Probability must be from 1 to 5.')
   if (!Number.isInteger(impact) || impact < 1 || impact > 5) throw new Error('Impact must be from 1 to 5.')
   const projectId = values.projectId ?? old?.projectId
-  validProject(projectId)
+  validProject(state, projectId)
   const identifiedDate = values.identifiedDate ?? old?.identifiedDate
   const reviewDate = values.reviewDate ?? old?.reviewDate
   requireValue(identifiedDate, 'Identified date')
@@ -186,7 +186,7 @@ export function updateRiskStatus(state, id, status) {
 
 export function createMitigationPlan(state, values) {
   for (const [key, label] of Object.entries({ title: 'Plan title', relatedId: 'Related issue or risk', projectId: 'Project', ownerId: 'Plan owner', startDate: 'Start date', targetDate: 'Target completion date' })) requireValue(values[key], label)
-  validProject(values.projectId)
+  validProject(state, values.projectId)
   validateDates(values.startDate, values.targetDate, 'Target completion date')
   if (!['issue', 'risk'].includes(values.relatedType)) throw new Error('Choose an issue or risk relationship type.')
   const related = values.relatedType === 'issue' ? state.issues.find(item => item.id === values.relatedId) : state.risks.find(item => item.id === values.relatedId)
@@ -202,7 +202,7 @@ export function updatePlan(state, id, values) {
   if (!old) throw new Error('Mitigation plan not found.')
   const plan = { ...old, ...values, title: String(values.title ?? old.title).trim() }
   for (const [key, label] of [['title', 'Plan title'], ['relatedId', 'Related issue or risk'], ['projectId', 'Project'], ['ownerId', 'Plan owner'], ['startDate', 'Start date'], ['targetDate', 'Target completion date']]) requireValue(plan[key], label)
-  validProject(plan.projectId)
+  validProject(state, plan.projectId)
   validateDates(plan.startDate, plan.targetDate, 'Target completion date')
   if (!['issue', 'risk'].includes(plan.relatedType)) throw new Error('Choose an issue or risk relationship type.')
   const related = plan.relatedType === 'issue' ? state.issues.find(item => item.id === plan.relatedId) : state.risks.find(item => item.id === plan.relatedId)

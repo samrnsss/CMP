@@ -5,6 +5,17 @@ const clone = value => JSON.parse(JSON.stringify(value))
 const nextId = (rows, prefix) => `${prefix}${String(Math.max(0,...rows.map(row=>Number(row.id.match(/(\d+)$/)?.[1]||0)))+1).padStart(3,'0')}`
 const localToday = () => { const current = new Date(); current.setMinutes(current.getMinutes() - current.getTimezoneOffset()); return current.toISOString().slice(0,10) }
 export const createProcurementState = suppliers => ({ ...clone(initialProcurementState), suppliers: suppliers.map(row=>({...row,categories:[...row.categories]})) })
+let sharedProcurementState
+export const getSharedProcurementState = suppliers => sharedProcurementState || (sharedProcurementState = createProcurementState(suppliers))
+const procurementListeners = new Set()
+export const subscribeToSharedProcurementState = listener => {
+  procurementListeners.add(listener)
+  return () => procurementListeners.delete(listener)
+}
+export const setSharedProcurementState = state => {
+  sharedProcurementState = state
+  procurementListeners.forEach(listener => listener())
+}
 export const saveSupplier = (state, values) => { const record=createSupplierRecord(values,state.suppliers); return {...state,suppliers:values.id?state.suppliers.map(row=>row.id===values.id?record:row):[record,...state.suppliers]} }
 export const savePurchaseRequest = (state, values) => {
   if (!values.projectId || !values.requiredDate || !values.description?.trim() || !values.lines?.length || values.lines.some(line=>!line.materialId || !(Number(line.quantity)>0))) throw new Error('Complete the project, required date, description and valid material quantities.')

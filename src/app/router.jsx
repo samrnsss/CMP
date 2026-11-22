@@ -2,7 +2,7 @@ import { Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import AppLayout from '../layouts/AppLayout'
 import PlaceholderPage from '../pages/PlaceholderPage'
-import { DashboardPage, ProjectsFeatureLayout, ProjectsPage, ProjectFormPage, ProjectDetailsPage, TasksFeatureLayout, TasksPage, TaskFormPage, TaskDetailsPage, TaskCalendarPage, WorkforceFeatureLayout, WorkforceOverviewPage, WorkerDirectoryPage, WorkerFormPage, WorkerProfilePage, AttendancePage, ShiftsPage, WorkforceAllocationPage, LeaveManagementPage, InventoryFeatureLayout, InventoryOverviewPage, MaterialsPage, StockPage, RequestsPage, MovementsPage, SuppliersPage, ProcurementFeatureLayout, ProcurementPage, EquipmentFeatureLayout, EquipmentPage, EquipmentDetailsPage, DocumentsFeatureLayout, DocumentsPage, IssuesRisksFeatureLayout, IssuesRisksPage, DailyReportsFeatureLayout, DailyReportsOverviewPage, ReportsPage, ReportFormPage, ReportDetailsPage, PendingReviewsPage, SiteObservationsPage, ProgressAnalyticsPage, DprActivityHistoryPage } from './routeElements'
+import { DashboardPage, ProjectsFeatureLayout, ProjectsPage, ProjectFormPage, ProjectDetailsPage, TasksFeatureLayout, TasksPage, TaskFormPage, TaskDetailsPage, TaskCalendarPage, WorkforceOverviewPage, WorkerDirectoryPage, WorkerFormPage, WorkerProfilePage, AttendancePage, ShiftsPage, WorkforceAllocationPage, LeaveManagementPage, InventoryOverviewPage, MaterialsPage, StockPage, RequestsPage, MovementsPage, SuppliersPage, ProcurementFeatureLayout, ProcurementPage, EquipmentPage, EquipmentDetailsPage, DocumentsPage, IssuesRisksPage, DailyReportsFeatureLayout, DailyReportsOverviewPage, ReportsPage, ReportFormPage, ReportDetailsPage, PendingReviewsPage, SiteObservationsPage, ProgressAnalyticsPage, DprActivityHistoryPage } from './routeElements'
 
 
 
@@ -48,6 +48,7 @@ import { DashboardPage, ProjectsFeatureLayout, ProjectsPage, ProjectFormPage, Pr
 
 
 import RouteLoading from './RouteLoading'
+import { FinancePage } from './routeElements'
 
 const renderRoute = Component => <Suspense fallback={<RouteLoading/>}><Component/></Suspense>
 
@@ -69,7 +70,7 @@ export const router = createBrowserRouter([
       { path: ':taskId/edit', element: renderRoute(TaskFormPage) },
       { path: ':taskId', element: renderRoute(TaskDetailsPage) },
     ] },
-    { path: 'workforce', element: renderRoute(WorkforceFeatureLayout), children: [
+    { path: 'workforce', children: [
       { index: true, element: renderRoute(WorkforceOverviewPage) },
       { path: 'workers', element: renderRoute(WorkerDirectoryPage) },
       { path: 'workers/new', element: renderRoute(WorkerFormPage) },
@@ -81,7 +82,7 @@ export const router = createBrowserRouter([
       { path: 'allocation', element: renderRoute(WorkforceAllocationPage) },
       { path: 'leave', element: renderRoute(LeaveManagementPage) },
     ] },
-    { path: 'inventory', element: renderRoute(InventoryFeatureLayout), children: [
+    { path: 'inventory', children: [
       { index: true, element: renderRoute(InventoryOverviewPage) },
       { path: 'materials', element: renderRoute(MaterialsPage) },
       { path: 'stock', element: renderRoute(StockPage) },
@@ -98,7 +99,7 @@ export const router = createBrowserRouter([
       { path: 'deliveries', element: renderRoute(ProcurementPage) },
       { path: 'history', element: renderRoute(ProcurementPage) },
     ] },
-    { path: 'resources', element: renderRoute(EquipmentFeatureLayout), children: [
+    { path: 'resources', children: [
       { index: true, element: renderRoute(EquipmentPage) },
       { path: 'equipment', element: renderRoute(EquipmentPage) },
       { path: 'allocation', element: renderRoute(EquipmentPage) },
@@ -107,8 +108,12 @@ export const router = createBrowserRouter([
       { path: 'requests', element: renderRoute(EquipmentPage) },
       { path: 'equipment/:equipmentId', element: renderRoute(EquipmentDetailsPage) },
     ] },
-    { path: 'finance', element: <PlaceholderPage/> },
-    { path: 'documents', element: renderRoute(DocumentsFeatureLayout), children: [
+    { path: 'finance', children: [
+      { index: true, element: renderRoute(FinancePage) },
+      ...['budgets','expenses','invoices','payments','costs','reports'].map(path=>({path,element:renderRoute(FinancePage)})),
+    ] },
+    { path: 'financial-management/*', element: <Navigate to="/finance" replace/> },
+    { path: 'documents', children: [
       { index: true, element: renderRoute(DocumentsPage) },
       { path: 'all', element: renderRoute(DocumentsPage) },
       { path: 'projects', element: renderRoute(DocumentsPage) },
@@ -118,7 +123,7 @@ export const router = createBrowserRouter([
       { path: 'activity', element: renderRoute(DocumentsPage) },
     ] },
     { path: 'issues', element: <Navigate to="/issues-risks" replace/> },
-    { path: 'issues-risks', element: renderRoute(IssuesRisksFeatureLayout), children: [
+    { path: 'issues-risks', children: [
       { index: true, element: renderRoute(IssuesRisksPage) },
       { path: 'issues', element: renderRoute(IssuesRisksPage) },
       { path: 'risks', element: renderRoute(IssuesRisksPage) },

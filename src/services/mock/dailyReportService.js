@@ -19,7 +19,7 @@ const validNumber = (value, label, { max = Infinity } = {}) => {
   if (!Number.isFinite(number) || number < 0 || number > max) throw new Error(`${label} must be between 0 and ${max === Infinity ? 'a valid limit' : max}.`)
   return number
 }
-const projectExists = id => dprProjects.some(project => project.id === id)
+const projectExists = (id, projects) => projects.some(project => project.id === id)
 
 export const createInitialDailyReportsState = () => ({ reports: copy(initialDailyReports), activity: copy(initialDprActivity) })
 
@@ -27,9 +27,9 @@ function appendActivity(state, report, type, description, user = 'Alex Kumar') {
   return [{ id: nextId(state.activity, 'DRA-'), type, reportId: report.id, projectId: report.projectId, user, timestamp: stamp(), description }, ...state.activity]
 }
 
-function validateReport(state, values, excludeId = '') {
+function validateReport(state, values, excludeId = '', { projects = dprProjects, tasks = dprTasks } = {}) {
   for (const [key, label] of Object.entries({ title: 'Report title', projectId: 'Project', reportingDate: 'Reporting date', shift: 'Shift', siteLocation: 'Site location', weather: 'Weather conditions', submittedBy: 'Submitted by' })) requireValue(values[key], label)
-  if (!projectExists(values.projectId)) throw new Error('Choose a valid project.')
+  if (!projectExists(values.projectId, projects)) throw new Error('Choose a valid project.')
   if (!validDate(values.reportingDate) || values.reportingDate > localDate()) throw new Error('Reporting date must be a valid date no later than today.')
   if (!reportShifts.includes(values.shift)) throw new Error('Choose a valid shift.')
   if (!weatherConditions.includes(values.weather)) throw new Error('Choose valid weather conditions.')
@@ -46,7 +46,7 @@ function validateReport(state, values, excludeId = '') {
     const planned = validNumber(entry.plannedQuantity, 'Planned quantity')
     const actual = validNumber(entry.actualQuantity, 'Actual completed quantity')
     if (actual > planned) throw new Error(`Actual quantity cannot exceed planned quantity for “${entry.activityName}”.`)
-    if (entry.taskId && !dprTasks.some(task => task.id === entry.taskId && task.projectId === values.projectId)) throw new Error('Choose a related task from the selected project.')
+    if (entry.taskId && !tasks.some(task => task.id === entry.taskId && task.projectId === values.projectId)) throw new Error('Choose a related task from the selected project.')
   }
 
   const workforce = values.workforce || {}
@@ -110,8 +110,8 @@ function normalizeRows(values, old) {
   }
 }
 
-export function createDailyReport(state, values) {
-  validateReport(state, values)
+export function createDailyReport(state, values, references) {
+  validateReport(state, values, '', references)
   const timestamp = stamp()
   const report = { ...normalizeRows(values), id: nextId(state.reports, 'DPR-2026-'), status: 'Draft', createdAt: timestamp, updatedAt: timestamp, submittedAt: '', approvalHistory: [] }
   let activity = appendActivity(state, report, 'Report created', `${report.title} created`, report.submittedBy)
@@ -120,11 +120,11 @@ export function createDailyReport(state, values) {
   return { ...state, reports: [report, ...state.reports], activity }
 }
 
-export function updateDailyReport(state, id, values) {
+export function updateDailyReport(state, id, values, references) {
   const old = state.reports.find(report => report.id === id)
   if (!old) throw new Error('Daily report not found.')
   if (!['Draft', 'Revision Required'].includes(old.status)) throw new Error('Only draft or revision-requested reports can be edited. Submit another revision after changes.')
-  validateReport(state, values, id)
+  validateReport(state, values, id, references)
   const timestamp = stamp()
   const report = { ...old, ...normalizeRows(values, old), updatedAt: timestamp }
   let activity = appendActivity(state, report, 'Report edited', `${report.id} updated`, report.submittedBy)
@@ -137,11 +137,11 @@ export function updateDailyReport(state, id, values) {
   return { ...state, reports: state.reports.map(item => item.id === id ? report : item), activity }
 }
 
-export function submitDailyReport(state, id) {
+export function submitDailyReport(state, id, references) {
   const old = state.reports.find(report => report.id === id)
   if (!old) throw new Error('Daily report not found.')
   if (!['Draft', 'Revision Required'].includes(old.status)) throw new Error('Only draft or revision-requested reports can be submitted.')
-  validateReport(state, old, id)
+  validateReport(state, old, id, references)
   const timestamp = stamp()
   const report = { ...old, status: 'Submitted', submittedAt: timestamp, updatedAt: timestamp, approvalHistory: [...old.approvalHistory, { id: nextId(old.approvalHistory, 'APR-'), decision: 'Submitted', reviewer: '', comments: '', timestamp }] }
   return { ...state, reports: state.reports.map(item => item.id === id ? report : item), activity: appendActivity(state, report, 'Report submitted', `${report.id} submitted for review`, report.submittedBy) }

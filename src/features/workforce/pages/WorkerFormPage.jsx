@@ -17,7 +17,7 @@ export default function WorkerFormPage() {
 
 function WorkerFormScreen({workerId}) {
   const navigate=useNavigate()
-  const {workers,createWorker,updateWorker}=useWorkforce()
+  const {projects,workers,createWorker,updateWorker}=useWorkforce()
   const editing=Boolean(workerId)
   const worker=workers.find(item=>item.id===workerId)
   const [values,setValues]=useState(()=>worker?{...worker,skillsText:worker.skills.join(', '),certificationsText:worker.certifications.join(', '),emergencyContactName:worker.emergencyContact?.name||'',emergencyContactPhone:worker.emergencyContact?.phone||''}:blankWorker)
@@ -26,7 +26,7 @@ function WorkerFormScreen({workerId}) {
   const submit=event=>{
     event.preventDefault()
     const data={...values,skills:listFromText(values.skillsText),certifications:listFromText(values.certificationsText),emergencyContact:{name:values.emergencyContactName,phone:values.emergencyContactPhone}}
-    const validation=validateWorker(data,workers,workerId)
+    const validation=validateWorker(data,workers,workerId,projects)
     setErrors(validation)
     if(Object.keys(validation).length)return
     const saved=editing?updateWorker(workerId,data):createWorker(data)

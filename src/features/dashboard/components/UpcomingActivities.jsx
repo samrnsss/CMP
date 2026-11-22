@@ -1,8 +1,11 @@
 import { CalendarDays } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { upcomingActivities } from '../../../data/dashboard'
+import useTasks from '../../tasks/hooks/useTasks'
 import './DashboardComponents.css'
 
 export default function UpcomingActivities() {
-  return <section className="dashboard-card activities-card"><div className="card-heading"><div><h2>Upcoming Activities</h2><p>Milestones, deadlines and site events</p></div><Link className="icon-link" to="/tasks" aria-label="View schedule"><CalendarDays size={17}/></Link></div><div className="activity-list">{upcomingActivities.map(item => <Link className="activity-row" to={item.to} key={`${item.date}-${item.title}`}><span className="activity-date"><strong>{item.date}</strong><small>{item.month}</small></span><span className="activity-copy"><span className="activity-type">{item.type}</span><strong>{item.title}</strong><small>{item.project}</small></span><span className="activity-time">{item.time}</span></Link>)}</div></section>
+  const { tasks } = useTasks()
+  const today = new Date().toISOString().slice(0, 10)
+  const upcoming = [...tasks].filter(task => task.status !== 'Completed' && task.dueDate >= today).sort((a,b) => a.dueDate.localeCompare(b.dueDate)).slice(0,4)
+  return <section className="dashboard-card activities-card"><div className="card-heading"><div><h2>Upcoming Activities</h2><p>Upcoming task deadlines across projects</p></div><Link className="icon-link" to="/tasks/calendar" aria-label="View schedule"><CalendarDays size={17}/></Link></div><div className="activity-list">{upcoming.map(task => {const date=new Date(`${task.dueDate}T12:00:00`);return <Link className="activity-row" to={`/tasks/${task.id}`} key={task.id}><span className="activity-date"><strong>{date.toLocaleDateString('en-IN',{day:'2-digit'})}</strong><small>{date.toLocaleDateString('en-IN',{month:'short'}).toUpperCase()}</small></span><span className="activity-copy"><span className="activity-type">Task deadline</span><strong>{task.name}</strong><small>{task.projectName}</small></span><span className="activity-time">{task.status}</span></Link>})}{!upcoming.length&&<p>No upcoming task deadlines.</p>}</div></section>
 }

@@ -91,7 +91,7 @@ export function getProjectAllocationSummary(workers, projects=initialProjects, t
   })
 }
 
-export function validateWorker(values, workers=[], excludingId=null) {
+export function validateWorker(values, workers=[], excludingId=null, projects=initialProjects) {
   const errors={}
   for(const field of ['name','dateOfBirth','phone','email','address','category','trade','experienceYears','type','joiningDate','reportingManager','designation','workLocation'])if(!String(values[field]??'').trim())errors[field]='This field is required.'
   if(values.name?.trim().length>100)errors.name='Name must be 100 characters or fewer.'
@@ -99,7 +99,7 @@ export function validateWorker(values, workers=[], excludingId=null) {
   if(values.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim()))errors.email='Enter a valid email address.'
   if(values.experienceYears!==''&&(!Number.isFinite(Number(values.experienceYears))||Number(values.experienceYears)<0||Number(values.experienceYears)>60))errors.experienceYears='Experience must be between 0 and 60 years.'
   if(values.dateOfBirth&&values.joiningDate&&values.dateOfBirth>=values.joiningDate)errors.joiningDate='Joining date must be after the date of birth.'
-  if(values.assignedProjectId&&!initialProjects.some(project=>project.id===values.assignedProjectId))errors.assignedProjectId='Select an existing project.'
+  if(values.assignedProjectId&&!projects.some(project=>project.id===values.assignedProjectId))errors.assignedProjectId='Select an existing project.'
   if(workers.some(worker=>worker.id!==excludingId&&worker.phone===values.phone.trim()))errors.phone='This contact number is already in use.'
   if(workers.some(worker=>worker.id!==excludingId&&worker.email.toLowerCase()===values.email.trim().toLowerCase()))errors.email='This email is already in use.'
   if(values.id&&workers.some(worker=>worker.id!==excludingId&&worker.id===values.id))errors.id='Worker ID already exists.'
@@ -111,15 +111,15 @@ function nextWorkerId(workers) {
   return `W-${String(number).padStart(3,'0')}`
 }
 
-export function createWorkerRecord(values, workers) {
+export function createWorkerRecord(values, workers, projects=initialProjects) {
   const record={...values};delete record.projectName
-  const project=initialProjects.find(item=>item.id===record.assignedProjectId)
+  const project=projects.find(item=>item.id===record.assignedProjectId)
   return { ...record,id:nextWorkerId(workers),experienceYears:Number(record.experienceYears||0),skills:record.skills||[],certifications:record.certifications||[],projectName:project?.name||'',employmentStatus:record.employmentStatus||'Active',emergencyContact:{...record.emergencyContact} }
 }
 
-export function updateWorkerRecord(worker, values) {
+export function updateWorkerRecord(worker, values, projects=initialProjects) {
   const record={...values};delete record.projectName
-  const project=initialProjects.find(item=>item.id===record.assignedProjectId)
+  const project=projects.find(item=>item.id===record.assignedProjectId)
   return { ...worker,...record,experienceYears:Number(record.experienceYears||0),projectName:project?.name||'',skills:record.skills||[],certifications:record.certifications||[],emergencyContact:{...record.emergencyContact} }
 }
 
@@ -156,13 +156,13 @@ export function findShiftConflicts(shift,shifts,excludeId=null) {
   return conflicts
 }
 
-export function validateShift(values,workers,shifts,excludeId=null) {
+export function validateShift(values,workers,shifts,excludeId=null, projects=initialProjects) {
   const errors={}
   for(const field of ['name','projectId','startTime','endTime'])if(!String(values[field]??'').trim())errors[field]='This field is required.'
   if(values.startTime&&values.endTime&&values.startTime===values.endTime)errors.endTime='Start and end times cannot be the same.'
   const duration=values.startTime&&values.endTime?(timeMinutes(values.endTime)-timeMinutes(values.startTime)+1440)%1440:0
   if(values.breakMinutes!==''&&duration&&Number(values.breakMinutes)>=duration)errors.breakMinutes='Break duration must be shorter than the shift.'
-  if(!initialProjects.some(project=>project.id===values.projectId))errors.projectId='Select an existing project.'
+  if(!projects.some(project=>project.id===values.projectId))errors.projectId='Select an existing project.'
   const invalidWorker=values.workerIds?.find(id=>!workers.some(worker=>worker.id===id))
   if(invalidWorker)errors.workerIds='Remove workers who are not in the directory.'
   const assignedElsewhere=(values.workerIds||[]).map(id=>workers.find(worker=>worker.id===id)).find(worker=>worker?.assignedProjectId&&worker.assignedProjectId!==values.projectId)
@@ -177,9 +177,9 @@ function nextShiftId(shifts) { const number=shifts.reduce((max,shift)=>Math.max(
 export const createShiftRecord=(values,shifts)=>({...values,id:nextShiftId(shifts),breakMinutes:Number(values.breakMinutes||0),workerIds:[...new Set(values.workerIds||[])],days:values.days||['Mon','Tue','Wed','Thu','Fri']})
 export const updateShiftRecord=(shift,values)=>({...shift,...values,breakMinutes:Number(values.breakMinutes||0),workerIds:[...new Set(values.workerIds||[])],days:values.days||[]})
 
-export function assignWorkerRecord(worker,projectId,shifts) {
+export function assignWorkerRecord(worker,projectId,shifts, projects=initialProjects) {
   const previousProjectId=worker.assignedProjectId
-  const project=initialProjects.find(item=>item.id===projectId)
+  const project=projects.find(item=>item.id===projectId)
   return { worker:{...worker,assignedProjectId:projectId||null,projectName:project?.name||'',workLocation:project?.location||worker.workLocation},shifts:shifts.map(shift=>shift.projectId!==projectId&&shift.workerIds.includes(worker.id)?{...shift,workerIds:shift.workerIds.filter(id=>id!==worker.id)}:shift),previousProjectId }
 }
 

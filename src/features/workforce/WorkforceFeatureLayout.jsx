@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
-import { initialProjects } from '../../data/projects'
+import useProjects from '../projects/hooks/useProjects'
 import { addWorkforceActivity, assignWorkerRecord, attendanceForApprovedLeave, createLeaveRecord, createShiftRecord, createWorkerRecord, deleteWorkerRecords, getInitialWorkforceState, recordAttendance, recordBulkAttendance, updateLeaveStatus, updateShiftRecord, updateWorkerRecord } from '../../services/mock/workforceService'
 import { WorkforceContext } from './WorkforceContext'
 
 let retainedWorkforceState
-const currentProjectName=id=>initialProjects.find(project=>project.id===id)?.name||''
 
-export default function WorkforceFeatureLayout() {
+export default function WorkforceFeatureLayout({ children }) {
+  const { projects } = useProjects()
+  const currentProjectName=id=>projects.find(project=>project.id===id)?.name||''
   const [state,setState]=useState(()=>retainedWorkforceState||getInitialWorkforceState())
   const commit=updater=>setState(current=>{
     const next=typeof updater==='function'?updater(current):updater
@@ -15,15 +15,15 @@ export default function WorkforceFeatureLayout() {
     return next
   })
   const createWorker=values=>{
-    const worker=createWorkerRecord(values,state.workers)
+    const worker=createWorkerRecord(values,state.workers,projects)
     commit(current=>({...current,workers:[...current.workers,worker],activities:addWorkforceActivity(current.activities,worker.id,'Worker profile created.',worker.assignedProjectId)}))
     return worker
   }
   const updateWorker=(id,values)=>{
     const currentWorker=state.workers.find(worker=>worker.id===id)
     if(!currentWorker)return null
-    const updated=updateWorkerRecord(currentWorker,values)
-    const assignment=updated.assignedProjectId!==currentWorker.assignedProjectId?assignWorkerRecord(updated,updated.assignedProjectId,state.shifts):null
+    const updated=updateWorkerRecord(currentWorker,values,projects)
+    const assignment=updated.assignedProjectId!==currentWorker.assignedProjectId?assignWorkerRecord(updated,updated.assignedProjectId,state.shifts,projects):null
     const worker=assignment?.worker||updated
     commit(current=>({...current,workers:current.workers.map(item=>item.id===id?worker:item),shifts:assignment?.shifts||current.shifts,activities:addWorkforceActivity(current.activities,id,'Worker profile updated.',worker.assignedProjectId)}))
     return worker
@@ -52,7 +52,7 @@ export default function WorkforceFeatureLayout() {
   const removeWorkerFromShift=(shiftId,workerId)=>commit(current=>({...current,shifts:current.shifts.map(shift=>shift.id===shiftId?{...shift,workerIds:shift.workerIds.filter(id=>id!==workerId)}:shift),activities:addWorkforceActivity(current.activities,workerId,'Worker removed from shift.',current.shifts.find(shift=>shift.id===shiftId)?.projectId)}))
   const assignWorkerToProject=(workerId,projectId)=>{
     const existing=state.workers.find(worker=>worker.id===workerId);if(!existing)return null
-    const allocation=assignWorkerRecord(existing,projectId,state.shifts)
+    const allocation=assignWorkerRecord(existing,projectId,state.shifts,projects)
     commit(current=>({...current,workers:current.workers.map(worker=>worker.id===workerId?allocation.worker:worker),shifts:allocation.shifts,activities:addWorkforceActivity(current.activities,workerId,projectId?allocation.previousProjectId?`Reassigned from ${allocation.previousProjectId} to ${projectId}.`:`Assigned to ${projectId}.`:'Project assignment removed.',projectId)}))
     return allocation.worker
   }
@@ -67,5 +67,5 @@ export default function WorkforceFeatureLayout() {
     commit(current=>({...current,leaveRequests:current.leaveRequests.map(item=>item.id===id?reviewed:item),attendance:status==='Approved'?attendanceForApprovedLeave(current.attendance,reviewed):current.attendance,activities:addWorkforceActivity(current.activities,request.workerId,`Leave request ${status.toLowerCase()}.`,current.workers.find(worker=>worker.id===request.workerId)?.assignedProjectId)}))
     return reviewed
   }
-  return <WorkforceContext.Provider value={{...state,createWorker,updateWorker,deleteWorker,markWorkerAttendance,markBulkAttendance,saveShift,removeWorkerFromShift,assignWorkerToProject,applyLeave,reviewLeave}}><Outlet/></WorkforceContext.Provider>
+  return <WorkforceContext.Provider value={{...state,projects,createWorker,updateWorker,deleteWorker,markWorkerAttendance,markBulkAttendance,saveShift,removeWorkerFromShift,assignWorkerToProject,applyLeave,reviewLeave}}>{children}</WorkforceContext.Provider>
 }

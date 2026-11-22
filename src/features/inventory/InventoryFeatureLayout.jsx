@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react'
-import { Outlet } from 'react-router-dom'
-import { initialProjects } from '../../data/projects'
+import { useSyncExternalStore } from 'react'
+import useProjects from '../projects/hooks/useProjects'
 import { applyStockAction, createMaterialRecord, createMaterialRequest, createSupplierRecord, deleteMaterialRecord, fulfillMaterialRequest, getSharedInventoryState, reviewMaterialRequest, setSharedInventoryState, subscribeToSharedInventoryState } from '../../services/mock/inventoryService'
 import { InventoryContext } from './InventoryContext'
 
-export default function InventoryFeatureLayout() {
-  const [state, setState] = useState(getSharedInventoryState)
-  useEffect(() => subscribeToSharedInventoryState(setState), [])
-  const commit = next => { setSharedInventoryState(next); setState(next); return next }
+export default function InventoryFeatureLayout({ children }) {
+  const { projects } = useProjects()
+  const state = useSyncExternalStore(subscribeToSharedInventoryState, getSharedInventoryState)
+  const commit = setSharedInventoryState
   const saveMaterial = values => {
     const record = createMaterialRecord(values, state.materials)
     commit({ ...getSharedInventoryState(), materials: values.id ? getSharedInventoryState().materials.map(item => item.id === values.id ? record : item) : [record, ...getSharedInventoryState().materials] })
@@ -38,5 +37,5 @@ export default function InventoryFeatureLayout() {
     const next = fulfillMaterialRequest(getSharedInventoryState(), id, quantities)
     commit(next)
   }
-  return <InventoryContext.Provider value={{ ...state, projects: initialProjects, saveMaterial, deleteMaterial, saveSupplier, recordStockAction, createRequest, reviewRequest, submitRequest, fulfillRequest }}><Outlet /></InventoryContext.Provider>
+  return <InventoryContext.Provider value={{ ...state, projects, saveMaterial, deleteMaterial, saveSupplier, recordStockAction, createRequest, reviewRequest, submitRequest, fulfillRequest }}>{children}</InventoryContext.Provider>
 }
